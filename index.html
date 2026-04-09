@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Download All Files</title>
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 600px;
+      margin: 50px auto;
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      height: 200px;
+      margin-bottom: 20px;
+      padding: 10px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .loader {
+      margin-top: 20px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Download All Google Drive Files</h2>
+
+  <textarea id="urls" placeholder="Paste Google Drive URLs (one per line)"></textarea>
+
+  <br />
+  <button onclick="downloadZip()">Download ZIP</button>
+
+  <div class="loader" id="loader">Downloading... Please wait ⏳</div>
+
+  <script>
+  async function downloadZip() {
+    const textarea = document.getElementById("urls").value;
+
+    if (!textarea.trim()) {
+      alert("Please enter file URLs");
+      return;
+    }
+
+    // ✅ Step 1: Split + clean
+    let files = textarea
+      .split("\n")
+      .map(url => url.trim())
+      .filter(Boolean);
+
+    // ✅ Step 2: Remove duplicates
+    files = [...new Set(files)];
+
+    console.log("Unique files:", files);
+
+    document.getElementById("loader").style.display = "block";
+
+    try {
+      const response = await fetch("http://localhost:3000/download-zip", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ files })
+      });
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "files.zip";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error(error);
+      alert("Download failed");
+    }
+
+    document.getElementById("loader").style.display = "none";
+  }
+</script>
+
+</body>
+</html>

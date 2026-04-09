@@ -1,0 +1,17 @@
+{
+  "name": "file-uploader",
+  "version": "1.0.0",
+  "description": "A simple file uploader using Express and Axios",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "Raj Daslaniya",
+  "license": "MIT",
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "axios": "^1.15.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
